@@ -63,6 +63,8 @@ function facet(code, cls) {
   a.className = 'facet' + (cls ? ' ' + cls : '');
   a.href = `/country/${code}/`;
   a.textContent = geo.names[code];
+  // English baked in; i18n.js swaps in the UI language's name (Intl.DisplayNames).
+  a.setAttribute('data-i18n-country', code);
   return a;
 }
 

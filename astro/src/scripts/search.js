@@ -1,5 +1,6 @@
-// Home MiniSearch: prefix + fuzzy over names, ISO, country. Exact English
-// country names list that country's languages instead of ranking one hit first.
+// Home MiniSearch: prefix + fuzzy over names, ISO, country. An exact country name,
+// in English or the UI language, lists that country's languages instead of ranking
+// one hit first.
 import MiniSearch from 'minisearch';
 
 const RECORD_SEP = '\x1f';
@@ -117,9 +118,10 @@ if (!q || !form || !results) throw new Error('home search markup missing');
 
 let indexPromise = null;
 let records = [];
-let countryByFoldedName = new Map();
 // code → English name, for result cards (localized by i18n.js via data-i18n-country).
 let COUNTRIES = {};
+// UI language (BCP 47) → code → CLDR alternate names; see scripts/gen_country_aliases.mjs.
+let COUNTRY_ALIASES = {};
 
 // Memoize the in-flight promise, not the finished engine: on a slow network every
 // keystroke calls this before the first fetch resolves, and each would otherwise
@@ -133,8 +135,13 @@ function getIndex() {
 }
 
 async function buildIndex() {
-  const { data, countries } = await loadSearchData();
+  const [{ data, countries }, aliases] = await Promise.all([
+    loadSearchData(),
+    // Own chunk, fetched with the index; search still works without it.
+    import('../data/country-aliases.json').then((m) => m.default, () => ({})),
+  ]);
   COUNTRIES = countries;
+  COUNTRY_ALIASES = aliases;
   data.forEach((d) => {
     d._text = [d.nm, d.vn, ...(d.nms || []), d.where].filter(Boolean).join(' ');
     d._alt = (d.alt || []).join(' ');
@@ -151,14 +158,54 @@ async function buildIndex() {
   });
   engine.addAll(data);
   records = data;
-  countryByFoldedName = new Map();
-  for (const [code, name] of Object.entries(countries)) {
-    const k = fold(String(name));
-    const list = countryByFoldedName.get(k);
-    if (list) list.push(code);
-    else countryByFoldedName.set(k, [code]);
-  }
   return engine;
+}
+
+// Country name → codes, built per UI language on first use. English names come from
+// the index; the UI language's from Intl.DisplayNames, the same source i18n.js uses
+// for the country labels on cards, so a name the visitor reads can be typed back
+// ("Camerún", "Cameroun", "الكاميرون") without growing the index. CLDR alternates
+// cover names Intl lacks ("Costa de Marfil" where Intl says "Côte d’Ivoire").
+// Keys ignore case, accents, apostrophes and hyphens: "Cote d'Ivoire" = "Côte d’Ivoire".
+const countryMaps = new Map();
+
+function countryKey(s) {
+  return tokenize(s).map(fold).join(' ');
+}
+
+function countryCodes(term) {
+  const lang = document.documentElement.lang || 'en';
+  let byName = countryMaps.get(lang);
+  if (!byName) {
+    byName = new Map();
+    const add = (name, code) => {
+      const k = countryKey(name);
+      if (!k) return;
+      const list = byName.get(k);
+      if (!list) byName.set(k, [code]);
+      else if (!list.includes(code)) list.push(code);
+    };
+    // CLDR English too: the dump's names are older ("Swaziland", "East Timor").
+    const langs = new Set([lang, 'en']);
+    const dns = [];
+    for (const l of langs) {
+      try { dns.push(new Intl.DisplayNames([l], { type: 'region' })); } catch { /* no Intl.DisplayNames */ }
+      for (const [code, names] of Object.entries(COUNTRY_ALIASES[l] || {})) {
+        if (COUNTRIES[code]) names.forEach((n) => add(n, code));
+      }
+    }
+    for (const [code, name] of Object.entries(COUNTRIES)) {
+      add(String(name), code);
+      for (const dn of dns) {
+        try {
+          const local = dn.of(code);
+          if (local && local !== code) add(local, code);
+        } catch { /* not an ISO 3166 code */ }
+      }
+    }
+    countryMaps.set(lang, byName);
+  }
+  return byName.get(countryKey(term));
 }
 
 // The alternate names that contributed to a hit. MiniSearch reports the matched
@@ -179,8 +226,15 @@ function setSearching(on) {
   results.hidden = rhead.hidden = !on;
 }
 
+// Keeps other params: a shared results link opened with ?lang= stays in that locale
+// (updated to the current one if the visitor switched since).
 function syncQueryUrl(term) {
-  const want = term ? `/?q=${encodeURIComponent(term)}` : '/';
+  const params = new URLSearchParams(location.search);
+  if (params.has('lang') && window.__seLoc) params.set('lang', window.__seLoc);
+  if (term) params.set('q', term);
+  else params.delete('q');
+  const qs = params.toString();
+  const want = qs ? `/?${qs}` : '/';
   if (location.pathname + location.search !== want) history.replaceState(null, '', want);
 }
 
@@ -197,7 +251,7 @@ async function search(term) {
   const ms = await getIndex();
   // Queries typed while the index was loading all resume here; only the newest renders.
   if (seq !== searchSeq) return;
-  const codes = countryByFoldedName.get(fold(t));
+  const codes = countryCodes(t);
   const hits = codes?.length
     ? records.filter((d) => (d.cc || []).some((c) => codes.includes(c))).sort((a, b) => a.nm.localeCompare(b.nm))
     : ms.search(t, { prefix: true, fuzzy: 0.2, combineWith: 'AND', boost: { code: ISO_BOOST } }).slice(0, 300)
