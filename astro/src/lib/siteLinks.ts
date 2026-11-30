@@ -10,7 +10,7 @@ export const HELP: SiteLink = { href: '/help/', key: 'nav.help', label: 'Help' }
 
 export const ABOUT_HEADING = { key: 'footer.about', label: 'About' };
 export const ABOUT_LINKS: SiteLink[] = [
-  { href: '/about/', key: 'nav.copyright', label: 'Copyright' },
+  { href: '/about/', key: 'nav.aboutSite', label: 'About ScriptureEarth' },
   { href: '/about/partners/', key: 'nav.partners', label: 'Content providers and partners' },
   { href: '/about/terms/', key: 'nav.terms', label: 'Terms and Conditions' },
   { href: '/about/privacy/', key: 'nav.privacy', label: 'Privacy Policy' },
