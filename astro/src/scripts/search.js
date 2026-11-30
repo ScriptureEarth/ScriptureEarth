@@ -114,8 +114,10 @@ const geoSuggest = document.getElementById('geo-suggest');
 const worldMap = document.getElementById('world-map');
 const form = document.getElementById('hero-form');
 if (!q || !form || !results) throw new Error('home search markup missing');
+const hero = form.closest('.hero');
 
 let indexPromise = null;
+let indexReady = false;
 let records = [];
 let countryByFoldedName = new Map();
 // code → English name, for result cards (localized by i18n.js via data-i18n-country).
@@ -158,6 +160,7 @@ async function buildIndex() {
     if (list) list.push(code);
     else countryByFoldedName.set(k, [code]);
   }
+  indexReady = true;
   return engine;
 }
 
@@ -172,11 +175,39 @@ function altHits(hit) {
 }
 
 function setSearching(on) {
+  hero?.classList.toggle('searching', on);
   [heroStats, browseLink, featured, worldMap].forEach((el) => { if (el) el.hidden = on; });
   // Hide the geo hint while searching; on clear, restore it only if it is active
   // (rendered and not dismissed — geo-suggest.js owns that via data-geo-shown).
   if (geoSuggest) geoSuggest.hidden = on || geoSuggest.dataset.geoShown !== '1';
   results.hidden = rhead.hidden = !on;
+}
+
+// #rcount is a role="status" region, so screen readers hear each change. A fresh
+// span every time: i18n.js remembers a node's first (English) text as its fallback.
+function setStatus(key, english, n) {
+  const s = document.createElement('span');
+  s.setAttribute('data-i18n', key);
+  if (n != null) s.setAttribute('data-i18n-n', n);
+  s.textContent = english;
+  rcount.replaceChildren(s);
+  rhead.classList.toggle('busy', key === 'search.loading');
+  window.__seApplyI18n?.(rhead);
+}
+
+// "30 languages", in the plural form the UI language needs (chrome keys
+// results.count.<CLDR category>).
+function setCount(n) {
+  const lang = document.documentElement.lang || 'en';
+  const cat = new Intl.PluralRules(lang).select(n);
+  setStatus(`results.count.${cat}`, `${n.toLocaleString('en')} ${n === 1 ? 'language' : 'languages'}`, n.toLocaleString(lang));
+}
+
+// The index is ~220 KB: until it has loaded, say so at once instead of showing nothing.
+function showLoading() {
+  results.replaceChildren();
+  setStatus('search.loading', 'Searching…');
+  setSearching(true);
 }
 
 function syncQueryUrl(term) {
@@ -194,7 +225,15 @@ async function search(term) {
     syncQueryUrl('');
     return;
   }
-  const ms = await getIndex();
+  if (!indexReady) showLoading();
+  let ms;
+  try {
+    ms = await getIndex();
+  } catch (e) {
+    console.error(e);
+    if (seq === searchSeq) setStatus('search.failed', 'Search could not load. Check your connection and try again.');
+    return;
+  }
   // Queries typed while the index was loading all resume here; only the newest renders.
   if (seq !== searchSeq) return;
   const codes = countryByFoldedName.get(fold(t));
@@ -203,7 +242,7 @@ async function search(term) {
     : ms.search(t, { prefix: true, fuzzy: 0.2, combineWith: 'AND', boost: { code: ISO_BOOST } }).slice(0, 300)
         .map((h) => ({ ...h, altHit: altHits(h) }));
   results.innerHTML = hits.map(card).join('');
-  rcount.textContent = hits.length;
+  setCount(hits.length);
   setSearching(true);
   window.__seApplyI18n?.(results);
   syncQueryUrl(t);
@@ -212,8 +251,11 @@ async function search(term) {
 let debounce;
 q.addEventListener('input', () => {
   clearTimeout(debounce);
+  if (!indexReady && q.value.trim()) showLoading();
   debounce = setTimeout(() => search(q.value.trim()), 120);
 });
+// Start the download when the box is focused, so it is usually done by the first keystroke.
+q.addEventListener('focus', () => getIndex().catch(() => {}), { once: true });
 form.addEventListener('submit', (e) => {
   e.preventDefault();
   search(q.value.trim());
