@@ -16,7 +16,7 @@ const aspect = viewBox ? `${viewBox[1]} / ${viewBox[2]}` : '1000 / 436';
 <section class="block shell world-map" id="world-map" aria-labelledby="wm-heading">
   <div class="wm-head">
     <p class="eyebrow" id="wm-heading" data-i18n="map.heading">Languages with Scripture, by country</p>
-    <a class="wm-all" href="/countries/"><span data-i18n="map.allCountries">All countries</span> →</a>
+    <a class="wm-all" href="/countries/"><span data-i18n="map.allCountries">All countries</span> <span class="fwd" aria-hidden="true">→</span></a>
   </div>
   <div class="wm-grid" id="wm-grid">
     <div class="wm-col">
@@ -64,6 +64,11 @@ const aspect = viewBox ? `${viewBox[1]} / ${viewBox[2]}` : '1000 / 436';
   .wm-all {
     font-size: 0.9rem;
     font-weight: 600;
+  }
+  /* → points along the reading direction */
+  [dir='rtl'] .wm-all .fwd {
+    display: inline-block;
+    transform: scaleX(-1);
   }
   .wm-grid {
     display: flex;

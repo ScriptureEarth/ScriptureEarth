@@ -18,10 +18,10 @@ const withListen = langs.filter((l) => l.availability.listen).length;
     </form>
     <div class="stats" id="hero-stats">
       <div class="stat"><b class="tnum">{langs.length.toLocaleString()}</b><br /><span class="ic ic-languages" aria-hidden="true"></span> <span data-i18n="stats.languagePages">language pages</span></div>
-      <div class="stat"><b class="tnum">{withRead.toLocaleString()}</b><br /><span class="ic ic-read" aria-hidden="true"></span> <span data-i18n="stats.read">to read</span></div>
-      <div class="stat"><b class="tnum">{withListen.toLocaleString()}</b><br /><span class="ic ic-listen" aria-hidden="true"></span> <span data-i18n="stats.listen">to listen</span></div>
+      <div class="stat"><b class="tnum">{withRead.toLocaleString()}</b><br /><span class="ic ic-read" aria-hidden="true"></span> <span data-i18n="stats.read">with Scripture to read</span></div>
+      <div class="stat"><b class="tnum">{withListen.toLocaleString()}</b><br /><span class="ic ic-listen" aria-hidden="true"></span> <span data-i18n="stats.listen">with Scripture to listen to</span></div>
     </div>
-    <p class="hero-more" id="browse-link"><a href="/browse/"><span data-i18n="home.browseAll">Browse all languages</span> →</a></p>
+    <p class="hero-more" id="browse-link"><a href="/browse/"><span data-i18n="home.browseAll">Browse all languages</span> <span class="fwd" aria-hidden="true">→</span></a></p>
     <div id="geo-suggest" class="geo-suggest geo-suggest-hero" hidden></div>
   </div></section>
 
@@ -31,6 +31,11 @@ const withListen = langs.filter((l) => l.availability.listen).length;
     <div class="sec-head" id="rhead" hidden><div><p class="eyebrow" data-i18n="results.heading">Results</p><h2><span id="rcount">0</span></h2></div></div>
     <div class="lang-grid" id="results" hidden></div>
   </section>
+
+  <style>
+    /* → points along the reading direction */
+    :global([dir='rtl']) .fwd { display: inline-block; transform: scaleX(-1); }
+  </style>
 
   <script>import '../scripts/geo-suggest.js';</script>
   <script>import '../scripts/search.js';</script>
