@@ -9,6 +9,8 @@
   --sil-orange: #ff6b00;
   --accent: var(--sil-blue);
   --accent-2: var(--sil-cyan);
+  /* SIL cyan darkened for text: 4.8:1 on --app-bg (raw cyan is 2.5:1) */
+  --accent-2-text: #00739e;
   --accent-hover: #004a94;
   --cta: var(--sil-blue);
   --cta-text: #fff;
@@ -106,7 +108,7 @@ a:hover {
   text-transform: uppercase;
   letter-spacing: 0.09em;
   font-weight: 700;
-  color: var(--accent-2);
+  color: var(--accent-2-text);
 }
 .tnum {
   font-variant-numeric: tabular-nums;
@@ -164,7 +166,7 @@ header.site {
   white-space: nowrap;
 }
 .brand .sub {
-  font-size: 0.62rem;
+  font-size: 0.6875rem;
   text-transform: uppercase;
   letter-spacing: 0.14em;
   color: var(--muted);
@@ -215,6 +217,13 @@ nav.main a[aria-current="page"] {
   font-size: 0.92rem;
   width: 100%;
   outline: none;
+}
+/* the inputs drop their own outline, so the pill carries the focus ring */
+.site-search:focus-within,
+.searchbig:focus-within {
+  /* darker cyan: raw --ring is 2.5:1 on --app-bg, under the 3:1 a focus ring needs */
+  outline: 2px solid var(--accent-2-text);
+  outline-offset: 2px;
 }
 .locale-wrap {
   display: inline-flex;
@@ -412,6 +421,16 @@ section.block {
   padding: 0.15rem 0.4rem;
   cursor: pointer;
   border-radius: var(--pill);
+}
+.geo-x::before {
+  /* 44px tap target around the small glyph; centred, so physical left/top is RTL-safe */
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 2.75rem;
+  height: 2.75rem;
+  translate: -50% -50%;
 }
 .geo-x:hover {
   color: var(--heading);
@@ -882,6 +901,9 @@ footer.site .fcol {
   flex-direction: column;
   gap: 0.4rem;
   font-size: 0.9rem;
+}
+footer.site .muted {
+  color: #9fb3c4;
 }
 footer.site .fcol b {
   color: #fff;
