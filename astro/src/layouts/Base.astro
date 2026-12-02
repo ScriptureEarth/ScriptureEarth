@@ -44,6 +44,11 @@ const buildDate = buildTimestamp.slice(0, 10);
       var el = document.documentElement;
       el.lang = locales[loc].bcp;
       el.dir = locales[loc].dir;
+      // Header search GETs /browse/ (the full list) so it works without JS; the home
+      // page reads ?q= only with JS, so send it there when JS is running.
+      document.addEventListener('submit', function (e) {
+        if (e.target.classList && e.target.classList.contains('site-search')) e.target.action = '/';
+      });
       if (loc !== 'eng') {
         el.setAttribute('data-i18n-pending', '1');
         setTimeout(function () { el.removeAttribute('data-i18n-pending'); }, 1500);
@@ -75,7 +80,7 @@ const buildDate = buildTimestamp.slice(0, 10);
       <span class="lock"><span class="name">ScriptureEarth</span><span class="sub" data-i18n="brand.tagline">Find God’s Word</span></span>
     </a>
     <nav class="main"><a href="/browse/"><span class="ic ic-languages" aria-hidden="true"></span><span data-i18n="nav.languages">Languages</span></a><a href="/countries/"><span class="ic ic-countries" aria-hidden="true"></span><span data-i18n="nav.countries">Countries</span></a></nav>
-    <form class="site-search" role="search" action="/">
+    <form class="site-search" role="search" action="/browse/">
       <span class="ic ic-search mag" aria-hidden="true"></span>
       <input type="search" name="q" placeholder="Search by language, code, or country…" data-i18n-ph="search.ph" aria-label="Search languages" data-i18n-label="search.label" />
     </form>
