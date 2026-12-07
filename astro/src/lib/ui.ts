@@ -16,6 +16,27 @@ export const PILLS = [
   { key: 'other', label: 'Other' },
 ] as const;
 
+// Third-party Bible software whose module files the Apps section lists under "For Bible
+// software" (rows with meta.software, from SOFTWARE in scripts/extract.mjs). forText says what
+// opens the file; url is the program's own site (the "Get …" link). Chrome keys sw.*.
+export const SOFTWARE = {
+  GoBible: {
+    url: 'https://wiki.crosswire.org/Projects:Go_Bible',
+    forKey: 'sw.for.gobible', forText: 'For GoBible, on older Java (J2ME) feature phones',
+    getKey: 'sw.get.gobible', getText: 'Get GoBible',
+  },
+  MySword: {
+    url: 'https://www.mysword.info/',
+    forKey: 'sw.for.mysword', forText: 'For the free MySword app on Android',
+    getKey: 'sw.get.mysword', getText: 'Get MySword',
+  },
+  theWord: {
+    url: 'https://www.theword.net/',
+    forKey: 'sw.for.theword', forText: 'For the free theWord program on Windows',
+    getKey: 'sw.get.theword', getText: 'Get theWord',
+  },
+} as const;
+
 // icon = a key of src/lib/icons.mjs (rendered as <span class="ic ic-<icon>">).
 type Action = { label: string; slug: string; icon: string };
 const OPEN: Action = { label: 'Open', slug: 'action.open', icon: 'open' };

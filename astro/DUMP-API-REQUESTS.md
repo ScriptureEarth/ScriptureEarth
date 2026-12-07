@@ -116,6 +116,23 @@ needed, so these gaps are easy to spot on a language page:
 | **Book not recognized** | 5 testament audio sets | Testament audio files carry no book/chapter numbers in the dump, so the projector parses them from the filename (~99% agree with the DB). Adding `book` + `chapter` per file (the DB has `OT/NT_Audio_Book`, `…_Chapter`) would remove the guesswork. | `OT_Audio_Media`, `NT_Audio_Media` |
 | **Link missing** | 1 `watch` row | A row with a title but no URL. | `watch` |
 
+## Priority 2c — Bible software modules (`se_other_software`, 2026-12)
+
+The projector files GoBible / MySword / theWord rows by file extension, so these show up on
+the page in the right place, but the data should be fixed at the source:
+
+- **Wrong section** (4): a `.jar` under theWord (apb `SaaNT.jar`, dgc
+  `Agta_CasiguranDumagatNT.jar`), a `.mybible` under GoBible (due), a theWord `.nt.exe` under
+  MySword (mti). Each repeats a correctly filed row, so the projector drops the copy.
+- **Scripture App Builder links under GoBible/MySword** (~10): `https://app.scriptoria.io/…/apk`
+  and `asset://…/asset-package` stored as the module "file" (amk, ntk, mxp, ncl, npl, tzo, zar,
+  zos, zpi, zpo). The dump prefixes them with `/data/<iso>/study/`; the projector unwraps them
+  and lists them as apps. They belong in `se_apps`.
+- **Cut-off filenames** (~10, GoBible): names cut at 20 characters, e.g. aai
+  `TheNewTestamentinMin`, abt `MaprikNewTestament.j`, apb `Sa`. These links are very likely broken
+  on the old site too. Please check the column width and the files.
+- **Odd name**: yss `yssM-bbl-mybible` (dashes, not dots).
+
 ## Priority 3 — confirmations (no change needed, just verify stability)
 
 - `se_media.text` / `audio` values are now **full URLs** (were basenames). Fine — just confirm this is intentional and stable.

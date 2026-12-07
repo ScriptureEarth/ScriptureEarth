@@ -1,5 +1,5 @@
 ---
-import { actionIcon, actionLabel, actionSlug, badge } from '../lib/ui';
+import { actionIcon, actionLabel, actionSlug, badge, SOFTWARE } from '../lib/ui';
 
 interface Props { group: string; r: any; }
 const { group, r } = Astro.props;
@@ -19,6 +19,9 @@ const icon = actionIcon(group, r.kind);
 // PLACEHOLDERS in scripts/resource-labels.mjs.
 const PH: Record<string, string> = { link: 'Link missing', playlist: 'Playlist file not found', file: 'File location unknown', zip: 'Zip not available' };
 const fmt = badge(group, r);
+// A module for third-party Bible software (GoBible, MySword, theWord): the source line says
+// which program opens it, and a second link goes to that program's site.
+const sw = r.meta?.software ? SOFTWARE[r.meta.software as keyof typeof SOFTWARE] : null;
 // A direct media file can play inline (<video>/<audio>) and offer a download; an
 // external watch page (jesusfilm.org, youtube, …) can't, so it keeps its link.
 const isMedia = (u: string) => /\.(mp4|m4v|webm|ogv|ogg|mp3|m4a|wav|aac|flac)(\?|$)/i.test(String(u || ''));
@@ -35,7 +38,9 @@ const bookCount = books && count('unit.books', books.filter((b: any) => b.zip).l
       ? r.label.map((p: [string | null, string]) => (p[0] ? <span class={p[0].startsWith('ph.') ? 'ph' : undefined} data-i18n={p[0]}>{p[1]}</span> : p[1]))
       : r.name}</div>
     {r.desc && <div class="rr-desc">{r.desc}</div>}
-    {r.source && (r.srcKey ? <div class="rr-src" data-i18n={r.srcKey}>{r.source}</div> : <div class="rr-src">{r.source}</div>)}
+    {sw
+      ? <div class="rr-src" data-i18n={sw.forKey}>{sw.forText}</div>
+      : r.source && (r.srcKey ? <div class="rr-src" data-i18n={r.srcKey}>{r.source}</div> : <div class="rr-src">{r.source}</div>)}
   </div>
   {r.missing
     ? <span class="act ph" data-i18n={`ph.${r.missing}`}>{PH[r.missing] || 'Missing'}</span>
@@ -55,6 +60,7 @@ const bookCount = books && count('unit.books', books.filter((b: any) => b.zip).l
           <a class="act" href={r.url} rel="noopener noreferrer" target={blank ? '_blank' : undefined} download={download && !r.external ? '' : undefined}><span class={`ic ic-${icon}`} aria-hidden="true"></span><span data-i18n={actionSlug(group, r.kind)}>{actionLabel(group, r.kind)}</span> →</a>
           {r.zipMissing && <span class="act dl ph" data-i18n="ph.zip">{PH.zip}</span>}
           {r.meta?.zipUrl && <a class="act dl" href={r.meta.zipUrl} target="_blank" rel="noopener noreferrer"><span class="ic ic-download" aria-hidden="true"></span><span data-i18n="action.downloadall">Download all</span></a>}
+          {sw?.url && <a class="act dl" href={sw.url} target="_blank" rel="noopener noreferrer"><span class="ic ic-open" aria-hidden="true"></span><span data-i18n={sw.getKey}>{sw.getText}</span></a>}
         </span>
       : <span class="act muted">—</span>}
 </div>

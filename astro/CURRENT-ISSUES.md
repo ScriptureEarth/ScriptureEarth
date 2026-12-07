@@ -13,8 +13,11 @@ build a link.
 
 ### 1. RESOLVED (2026-11-06): GoBible·MySword·theWord and other_titles are linked
 The dump now gives full URLs for `se_other_software.*` (under `/data/<iso>/study/`) and
-`other_titles.*`. GoBible + MySword are listed under Apps, theWord under Other (labelled from
-its `testament` + `alphabet` columns), and other_titles PDFs/audio/video under Read/Listen/Watch.
+`other_titles.*`. GoBible, MySword and theWord close the Apps section as a "For Bible software"
+block (2026-12; `meta.software`). Each row says which program opens it and links that program's
+site (`SOFTWARE` in `src/lib/ui.ts`). theWord rows are labelled from their `testament` +
+`alphabet` columns. The file extension decides the program, because some dump rows are misfiled
+(see `DUMP-API-REQUESTS.md` § 2c). other_titles PDFs/audio/video go under Read/Listen/Watch.
 
 ### 1a. Placeholders: data we know about but can't show properly
 Rather than silently dropping a resource the dump doesn't describe well enough, the page shows

@@ -106,6 +106,7 @@ export const PHRASES = {
   'res.videoPlaylist': ['Video playlist'],
   'res.gobible': ['GoBible app (Java phones)'],
   'res.mysword': ['MySword module (Android)'],
+  'res.theword': ['theWord module (Windows)'],
   'res.alphaStd': ['standard alphabet'],
   'res.alphaTrad': ['traditional alphabet'],
   'res.alphaNew': ['new alphabet'],

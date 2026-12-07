@@ -139,6 +139,24 @@ function asset(iso, kind, file) {
   const s = String(file || '');
   return /^https?:/i.test(s) ? s : `${ASSET_BASE}/data/${iso}/${kind}/${base(s)}`;
 }
+// Third-party Bible software whose modules SE hosts under /data/<iso>/study/, in display
+// order. `fmt` is the row's format badge; the program's home page is in ResourceRow (SOFTWARE_URL).
+const SOFTWARE = {
+  GoBible: { fmt: 'Java', label: 'res.gobible' },
+  MySword: { fmt: 'MySword', label: 'res.mysword' },
+  theWord: { fmt: 'theWord', label: 'res.theword' },
+};
+// The program a module file is for, from its extension: GoBible .jar/.jad, MySword
+// .mybible ("x.bbl.mybible"; one row has "x-bbl-mybible"), theWord .ont/.nt/.ot (+ "x") or
+// their Windows installers (.exe, often "x.nt.Setup.exe"). Null when unrecognisable
+// (several dump filenames are cut off at 20 characters).
+function softwareFor(u) {
+  const f = base(u);
+  if (/\.(jar|jad)$/i.test(f)) return 'GoBible';
+  if (/[.-]mybible$/i.test(f)) return 'MySword';
+  if (/\.(ontx?|nt|ot)$|\.exe$/i.test(f)) return 'theWord';
+  return null;
+}
 // "…/Amarasi_Bible_epub3.epub" → "EPUB" (format badge for non-PDF downloads).
 const fileExt = (u) => (base(u).match(/\.([a-z0-9]{2,5})$/i)?.[1] || 'File').toUpperCase();
 // App links come in three shapes: a full URL (https:, or asset:// for the iOS app — passed
@@ -501,32 +519,61 @@ for (const e of entries) {
   for (const l of linkRows(r.se_google_play)) { const u = appUrl(iso, url(l)); R.app.push(res('app', 'app', 'App', L(l.title, 'res.androidApp'), 'Google Play', u, ext(u))); }
   for (const l of linkRows(r.se_iPhone)) { const u = appUrl(iso, url(l)); R.app.push(res('app', 'app', 'App', L(l.title, 'res.iosApp'), 'App Store', u, ext(u))); }
   for (const l of linkRows(lm.AppleStore)) { const u = appUrl(iso, url(l)); R.app.push(res('app', 'app', 'App', L(l.title, 'res.iosApp'), 'App Store', u, ext(u))); }
-  // Study software modules hosted under /data/<iso>/study/ (legacy "Download the app for
-  // GoBible (Java)" / MySword). theWord goes under Other, below.
-  const sw = r.se_other_software || {};
-  for (const l of linkRows(sw.GoBible)) R.app.push(res('app', 'download', 'Java', L(l.title, 'res.gobible'), 'GoBible', asset(iso, 'study', url(l)), false));
-  for (const l of linkRows(sw.MySword)) R.app.push(res('app', 'download', 'MySword', L(l.title, 'res.mysword'), 'MySword', asset(iso, 'study', url(l)), false));
   // BibleShow.net: a Windows Bible program per publication ({ publication, url } → get.php?file=….exe).
   for (const l of linkRows(lm['BibleShow.net'])) {
     const nm = L(l.publication || l.title);
     R.app.push(res('app', 'download', 'Windows', nm.name ? nm : { name: 'BibleShow' }, 'BibleShow.net', url(l), ext(url(l))));
   }
-
-  // buy: the buy table, then links rows flagged buy (e.g. multilanguagemedia.org).
-  for (const b of linkRows(r.buy)) R.buy.push(res('buy', 'buy', 'Buy', L(t(b.title) || t(b.testament) || t(b.buy_what), 'res.printed'), s(b.organization) || en('src.pod'), url(b), ext(url(b))));
-  for (const l of linkRows(lm.buy)) R.buy.push(res('buy', 'buy', 'Buy', L(l.title, 'res.printed'), s(l.organization) || host(url(l)), url(l), ext(url(l))));
-
-  // other: theWord modules, then resources that aren't Scripture itself — GRN
-  // stories/songs, Kalaam and other multi-purpose websites, SIL language & culture.
-  // theWord rows are { description, testament, alphabet, filename } (no url key).
+  // Modules for third-party Bible software (GoBible, MySword, theWord), hosted under
+  // /data/<iso>/study/. They close the Apps section as their own "For Bible software"
+  // block (meta.software); each row links the program as well as the file.
+  // The dump's section is sometimes wrong, so a recognisable file extension decides the
+  // program. Scripture App Builder links filed here (".../study/https://app.scriptoria.io/…")
+  // are real apps and join the app list above.
+  const sw = r.se_other_software || {};
+  const swRows = [];
+  const addSoftware = (declared, raw, name) => {
+    const u = String(raw || '');
+    const inner = u.match(/\/study\/((?:https?|asset):\/\/.+)$/i)?.[1] || (/^(?:asset:|https?:\/\/(?!(?:www\.)?scriptureearth\.org\/))/i.test(u) ? u : null);
+    if (inner) {
+      const ios = /^asset:|asset-package/i.test(inner);
+      if (!R.app.some((x) => x.url === inner)) R.app.push(res('app', 'app', 'App', name(ios ? 'res.iosApp' : 'res.androidApp', false), 'Scripture App Builder', inner, true));
+      return;
+    }
+    const prog = softwareFor(u) || declared, moved = prog !== declared;
+    swRows.push({ moved, row: res('app', 'download', SOFTWARE[prog].fmt, name(SOFTWARE[prog].label, moved), prog, u ? asset(iso, 'study', u) : null, false, { software: prog }) });
+  };
+  // A dump title only names the row when it was written for this program (moved rows get the
+  // program's own label); GoBible/MySword titles are often blank.
+  for (const p of ['GoBible', 'MySword']) {
+    for (const l of linkRows(sw[p])) addSoftware(p, url(l), (fb, moved) => (moved ? L('', fb) : L(l.title, fb)));
+  }
+  // theWord rows are { description, testament, alphabet, filename } (no url key); the label
+  // is built from testament + alphabet.
   for (const [, v] of Object.entries(sw.theWord || {}).sort((a, b) => Number(a[0]) - Number(b[0]))) {
     const f = v && typeof v === 'object' ? s(v.filename) || s(v.url) : '';
     if (!f) continue;
     const tk = /bible|biblia/i.test(v.testament || '') ? 'res.bible' : /old|antiguo/i.test(v.testament || '') ? 'res.ot' : 'res.nt';
     const ak = /trad/i.test(v.alphabet || '') ? 'res.alphaTrad' : /new|nuevo/i.test(v.alphabet || '') ? 'res.alphaNew' : s(v.alphabet) ? 'res.alphaStd' : null;
     const nm = ak ? compose(part(tk), [null, ' ('], part(ak), [null, ')']) : compose(part(tk));
-    R.other.push(res('other', 'download', 'theWord', nm, 'theWord', asset(iso, 'study', f), false));
+    addSoftware('theWord', f, (fb, moved) => (moved || fb === 'res.iosApp' || fb === 'res.androidApp' ? L('', fb) : nm));
   }
+  // A misfiled row often repeats a correctly filed one (same file): keep the correctly filed
+  // row, whose label comes from its own section. Then the legacy page's order: GoBible,
+  // MySword, theWord (stable sort keeps dump order within a program).
+  const swOrder = Object.keys(SOFTWARE), seenSw = new Set();
+  const swKept = [...swRows.filter((x) => !x.moved), ...swRows.filter((x) => x.moved)]
+    .filter(({ row }) => !row.url || (!seenSw.has(row.url) && seenSw.add(row.url)))
+    .map(({ row }) => row);
+  R.app.push(...swRows.map(({ row }) => row).filter((row) => swKept.includes(row))
+    .sort((a, b) => swOrder.indexOf(a.source) - swOrder.indexOf(b.source)));
+
+  // buy: the buy table, then links rows flagged buy (e.g. multilanguagemedia.org).
+  for (const b of linkRows(r.buy)) R.buy.push(res('buy', 'buy', 'Buy', L(t(b.title) || t(b.testament) || t(b.buy_what), 'res.printed'), s(b.organization) || en('src.pod'), url(b), ext(url(b))));
+  for (const l of linkRows(lm.buy)) R.buy.push(res('buy', 'buy', 'Buy', L(l.title, 'res.printed'), s(l.organization) || host(url(l)), url(l), ext(url(l))));
+
+  // other: resources that aren't Scripture itself — GRN stories/songs, Kalaam and other
+  // multi-purpose websites, SIL language & culture.
   for (const l of linkRows(lm.GRN)) R.other.push(res('other', 'web', 'Web', L(l.title, 'res.audioRecordings'), 'Global Recordings Network', url(l), ext(url(l))));
   for (const l of linkRows(lm.Kalaam_websites)) R.other.push(res('other', 'web', 'Web', L(l.title, 'res.website'), s(l.organization) || 'Kalaam Media', url(l), ext(url(l))));
   for (const l of linkRows(lm.other_websites)) R.other.push(res('other', 'web', 'Web', L(l.title, 'res.website'), s(l.organization) || host(url(l)), url(l), ext(url(l))));
@@ -676,9 +723,10 @@ function auditData(ents, langs) {
     // other titles: emitted = a row whose URL is one of this language's other-title files.
     ...['text', 'audio', 'video'].map((k) => [`other_${k}`, (r) => otherTitles(r)[k].length,
       (d, r) => { const files = new Set(otherTitles(r)[k].map((o) => fileName(s(o.url)))); return some([...d.resources.read, ...d.resources.listen, ...d.resources.watch], (x) => files.has(x.source)); }]),
-    ['sw.GoBible',       (r) => linkRows(r.se_other_software?.GoBible).length, (d) => some(d.resources.app, (x) => x.source === 'GoBible')],
-    ['sw.MySword',       (r) => linkRows(r.se_other_software?.MySword).length, (d) => some(d.resources.app, (x) => x.source === 'MySword')],
-    ['sw.theWord',       (r) => Object.keys(r.se_other_software?.theWord || {}).length, (d) => some(d.resources.other, (x) => x.source === 'theWord')],
+    // Rows may move between programs (classified by file extension), so count any module row.
+    ['sw.GoBible',       (r) => linkRows(r.se_other_software?.GoBible).length, (d) => some(d.resources.app, (x) => x.meta?.software)],
+    ['sw.MySword',       (r) => linkRows(r.se_other_software?.MySword).length, (d) => some(d.resources.app, (x) => x.meta?.software)],
+    ['sw.theWord',       (r) => Object.keys(r.se_other_software?.theWord || {}).length, (d) => some(d.resources.app, (x) => x.meta?.software)],
   ];
   const failures = [];
   console.error('data audit (languages with raw field → languages we emitted from it):');

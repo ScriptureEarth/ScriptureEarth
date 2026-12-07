@@ -28,6 +28,8 @@ export async function getStaticPaths() {
 const { d, versions } = Astro.props;
 const name = d.names.localized.eng;
 const activeGroups = GROUPS.filter((g) => (d.resources[g.key] || []).length > 0);
+// Modules for third-party Bible software close the Apps section as their own block.
+const software = (d.resources.app || []).filter((r: any) => r.meta?.software);
 // idx is the legacy site's unique key (iso alone can match several entries).
 const legacyUrl = `https://www.scriptureearth.org/00eng.php?idx=${d.idx}`;
 ---
@@ -50,7 +52,14 @@ const legacyUrl = `https://www.scriptureearth.org/00eng.php?idx=${d.idx}`;
         {activeGroups.map((g) => (
           <div class="res-group" id={g.key}>
             <div class="rg-head"><span class={`ic ic-${g.key}`} data-r={g.key} aria-hidden="true"></span><h3 data-i18n={`group.${g.key}`}>{g.label}</h3><span class="n">{d.resources[g.key].length}</span></div>
-            {d.resources[g.key].map((r: any) => <ResourceRow group={g.key} r={r} />)}
+            {d.resources[g.key].filter((r: any) => !r.meta?.software).map((r: any) => <ResourceRow group={g.key} r={r} />)}
+            {g.key === 'app' && software.length > 0 && (
+              <div class="rg-sub">
+                <h4 data-i18n="sw.heading">For Bible software</h4>
+                <p data-i18n="sw.intro">Files that open in another Bible program. Install the program first.</p>
+              </div>
+            )}
+            {g.key === 'app' && software.map((r: any) => <ResourceRow group="app" r={r} />)}
           </div>
         ))}
 
