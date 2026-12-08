@@ -30,7 +30,7 @@
 	}
 
 	$autonym = '';
-	${"stmt_autonym"}->bind_param('i', $idx);								// bind parameters for markers
+	${"stmt_autonym"}->bind_param('s', $iso);								// bind parameters for markers
 	${"stmt_autonym"}->execute();											// execute query
 	$result_autonym = ${"stmt_autonym"}->get_result();
 	if ($result_autonym->num_rows > 0) {

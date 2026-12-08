@@ -86,11 +86,13 @@ while ($row = $result->fetch_assoc()) {
         $alt = rtrim($alt, ', ');
     }
     
+//echo 'idx: ' . $idx . '; ISO: ' . $iso . "\n";
+	
     //$query = "SELECT LN_English FROM LN_English WHERE ISO_ROD_index = $idx";
     $stmt_English->bind_param('i', $idx);							                	        // bind parameters for markers
 	$stmt_English->execute();													                // execute query
 	$result_LN = $stmt_English->get_result();
-    if ($result_LN->num_rows <= 0) {
+    if ($result_LN->num_rows === 0) {
         $marks = json_decode('{"error": "The ['.$iso.'] is not found."}');
         header('Content-Type: application/json');
         echo json_encode($marks, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
@@ -127,6 +129,9 @@ while ($row = $result->fetch_assoc()) {
 }
 $first = rtrim($first, ',');
 $first .= '}';
+
+//echo $first;
+//exit;
 
 $marks = [];
 $marks = json_decode($first);

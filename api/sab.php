@@ -81,16 +81,16 @@ while ($row_Scriptoria = $result_Scriptoria->fetch_assoc()) {
 	}
 	$subfolder = $row_Scriptoria['subfolder'];
 	$description = $row_Scriptoria['description'];
-	$pre_scriptoria = $row_Scriptoria['pre_scriptoria'];
+	//$pre_scriptoria = $row_Scriptoria['pre_scriptoria'];
 
 	$folder = '';
-	if ($pre_scriptoria != '') {
+	//if ($pre_scriptoria != '') {
 		//$folder = 'sab/'.$pre_scriptoria.'/';
-		$folder = 'sab/';
-	}
-	else {
+	//	$folder = 'sab/';
+	//}
+	//else {
 		$folder = $subfolder;
-	}
+	//}
 
 	if (substr($folder, strlen($folder)-1) == '/') {
 		$path = $folder;																		// could be more than one subdirectory
@@ -114,7 +114,7 @@ while ($row_Scriptoria = $result_Scriptoria->fetch_assoc()) {
 	$n=0;
 	$SAB_AbbreviationTemp = '';
 	$pathTemp = '';
-	foreach ($file_list as $file_name) {														// e.g. annC-01-GEN-002.html
+	foreach ($file_list as $file_name) {														// e.g., annC-01-GEN-002.html
 		$file_name = ltrim(strrchr($file_name, '/'), '/');										// just the filename and not the path
 		if (strpos($file_name, 'index.html')) {
 			continue;

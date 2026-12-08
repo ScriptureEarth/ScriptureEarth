@@ -3675,6 +3675,7 @@ $SynchronizedTextAndAudio = 0;								// in SAB below
 	*************************************************************************************************************
 */
 	if ($study) {
+		// ScriptureDescription 	Testament 	alphabet 	ScriptureURL 	statement 	othersiteDescription 	othersiteURL
 		$query="SELECT * FROM study WHERE ISO_ROD_index = '$ISO_ROD_index'";
 		$result2=$db->query($query);
 		if ($result2->num_rows > 0) {
@@ -3684,6 +3685,7 @@ $SynchronizedTextAndAudio = 0;								// in SAB below
 				$alphabet=$r2['alphabet'];
 				$ScriptureURL=trim($r2['ScriptureURL']);
 				$othersiteURL=trim($r2['othersiteURL']);
+				$statement=trim($r2['statement']);
 				?>
 				<tr>
 					<td style='width: 45px; '>
@@ -3736,7 +3738,16 @@ $SynchronizedTextAndAudio = 0;								// in SAB below
 						}					
 						echo "</div><span style='font-size: 1em; '>&nbsp;";
 						// $statement
-						echo translate('for use with the Bible study software', $st, 'sys');
+						if ($statement == 'for use with the Bible study software') {
+							echo translate('for use with the Bible study software', $st, 'sys');
+						}
+						elseif (str_ends_with($statement, ' for use with the Bible study software')) {
+							$statement = str_replace(' for use with the Bible study software', '', $statement);
+							echo $statement . ' ' . translate('for use with the Bible study software', $st, 'sys');
+						}
+						else {
+							echo $statement;
+						}
 						// $othersiteDescription
 						// “ and ” wont work under 00i-SpecificLanguage.php!
 						if ($Internet) {

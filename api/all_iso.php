@@ -21,6 +21,7 @@ $stmt_SAB = $db->prepare("SELECT COUNT(*) AS SAB_temp FROM SAB WHERE ISO_ROD_ind
 $stmt_links = $db->prepare("SELECT LOWER(company) as company_temp, map, BibleIs, BibleIsGospelFilm, YouVersion, GooglePlay, GRN, Kalaam, email, AppleStore FROM links WHERE ISO_ROD_index = ? AND (map >= 1 OR YouVersion >= 1 OR GooglePlay >= 1 OR Kalaam >= 1 OR email >= 1 OR AppleStore >= 1 OR company = 'website' OR company = 'webpage')");
 $stmt_CellPhone = $db->prepare("SELECT Cell_Phone_Title FROM CellPhone WHERE ISO_ROD_index = ?");
 $stmt_PlaylistVideo = $db->prepare("SELECT PlaylistVideoDownload FROM PlaylistVideo WHERE ISO_ROD_index = ?");
+$stmt_autonym = $db->prepare("SELECT autonym FROM autonyms WHERE ISO = ?");
 
 $LNames = [];
 $key = '';

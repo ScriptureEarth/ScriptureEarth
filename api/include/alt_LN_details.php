@@ -1,13 +1,13 @@
 <?php
 // This PHP file won't work. It is only included in records.php.
 
-// This PHP file is included in rexords.php. It gets the major language names for the current ISO_ROD_index
+// This PHP file is included in records.php. It gets the major language names for the current ISO_ROD_index
 // and stores them in the $LNames array. It also gets the alternate language names, if any,
 // and stores them in the $alt array. The $LNames array is used to create the "language_name" object
 // in the JSON output, while the $alt array is used to create the "alternate_language_names" object in the JSON output.
 
 	$idx = $row['ISO_ROD_index'];
-	$LNames = [];
+/*	$LNames = [];
 	$LName = '';
 	$temp_LName = '';
 	$res=$db->query("SHOW COLUMNS FROM nav_ln WHERE `Field` LIKE 'LN_%'");	// the following values are ['Field'], ['Type'], ['Collation'], ['Null'], and ['Key']
@@ -22,6 +22,27 @@
 		if ($result_LN->num_rows > 0) {
 			$row_temp=$result_LN->fetch_assoc();
 			$LNames[$temp_LName] = trim($row_temp[$LName]);					// e.g., $LN_English=trim($row_temp['LN_English']);
+		}
+	}
+*/
+
+	$LNames = [];
+	$key = '';
+	$fullLName = '';
+	$res=$db->query("SHOW COLUMNS FROM nav_ln WHERE `Field` LIKE 'LN_%'");			// the following values are ['Field'], ['Type'], ['Collation'], ['Null'], and ['Key']
+	while ($row_temp = $res->fetch_assoc()) {
+		$fullLName = $row_temp['Field'];											// Language Names - full 
+		$key = substr($fullLName, 3);						    					// Language Names - 'LN_'
+		${"stmt_".$key} = $db->prepare("SELECT " . $fullLName . " FROM " . $fullLName . " WHERE ISO_ROD_index = ?");
+		${"stmt_".$key}->bind_param('i', $idx);										// bind parameters for markers
+		${"stmt_".$key}->execute();													// execute query
+		$result_key = ${"stmt_".$key}->get_result();
+		$LNames[$key] = '';
+		while ($row_key = $result_key->fetch_assoc()) {
+			$LN = trim($row_key[$fullLName]);
+//echo '#'.$LN.'#</br />';
+			if ($LN == ' ,') continue;
+			$LNames[$key] .= $LN;
 		}
 	}
 
@@ -136,5 +157,6 @@
 			$row_temp=$result_LN->fetch_assoc();
 			$LNames['Arabic']=trim($row_temp['LN_Arabic']);
 		}
+	
 	*/
 ?>

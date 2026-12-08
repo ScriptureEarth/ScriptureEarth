@@ -103,7 +103,7 @@ if ($SAB_temp == 1) {
 	$stmt_SAB->execute();																// execute query
 	$result_temp = $stmt_SAB->get_result();
 	$row_temp = $result_temp->fetch_assoc();
-	$SAB_Audio = $row_temp['SAB_temp'];
+	$SAB_Audio = (int)$row_temp['SAB_temp'];
 //	$query="SELECT COUNT(*) AS SAB_temp FROM SAB WHERE ISO_ROD_index = $idx AND SAB_Audio = 0";
 //	$result_temp = $db->query($query);
 	$SAB_temp = 0;
@@ -111,10 +111,11 @@ if ($SAB_temp == 1) {
 	$stmt_SAB->execute();																// execute query
 	$result_temp = $stmt_SAB->get_result();
 	$row_temp = $result_temp->fetch_assoc();
-	$SAB_Text = $row_temp['SAB_temp'];
+	$SAB_Text = (int)$row_temp['SAB_temp'];
 }
 
 $links = (int)$row['links'];
+//echo "links: $links<br />";
 $map = 0;
 $BibleIs = 0;
 $BibleIsGospelFilm = 0;
@@ -132,16 +133,17 @@ if ($links == 1) {
 	$stmt_links->execute();																// execute query
 	$result_temp = $stmt_links->get_result();
 	while ($row_temp = $result_temp->fetch_assoc()) {
-		$map_temp = $row_temp['map'];
-		$BibleIs_temp = $row_temp['BibleIs'];
-		$BibleIsGospelFilm_temp = $row_temp['BibleIsGospelFilm'];
-		$YouVersion_temp = $row_temp['YouVersion'];
-		$GooglePlay_temp = $row_temp['GooglePlay'];
-		$GRN_temp = $row_temp['GRN'];
-		$email_temp = $row_temp['email'];
-		$Kalaam_temp = $row_temp['Kalaam'];
-		$AppleStore_temp = $row_temp['AppleStore'];
-		$company_temp = $row_temp['company_temp'];
+		$map_temp = (int)$row_temp['map'];
+		$BibleIs_temp = (int)$row_temp['BibleIs'];
+		$BibleIsGospelFilm_temp = (int)$row_temp['BibleIsGospelFilm'];
+		$YouVersion_temp = (int)$row_temp['YouVersion'];
+		$GooglePlay_temp = (int)$row_temp['GooglePlay'];
+		$GRN_temp = (int)$row_temp['GRN'];
+		$email_temp = (int)$row_temp['email'];
+		$Kalaam_temp = (int)$row_temp['Kalaam'];
+		$AppleStore_temp = (int)$row_temp['AppleStore'];
+		$company_temp = (int)$row_temp['company_temp'];
+//echo "BibleIs: $BibleIs_temp; YouVersion: $YouVersion_temp<br />";
 		if ($map_temp >= 1) {
 			$map++;
 		}
@@ -174,6 +176,9 @@ if ($links == 1) {
 		}
 	}
 }
+
+//echo "BibleIs: $BibleIs; YouVersion: $YouVersion<br />";
+//exit;
 
 $other_titles = (int)$row['other_titles'];
 $watch = (int)$row['watch'];

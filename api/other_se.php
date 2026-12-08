@@ -116,7 +116,12 @@ while ($row_other_titles = $result_other_titles->fetch_assoc()) {
 	$first .= '"other":				        "'.$other.'",';
 	$first .= '"title":						"'.$title.'",';
 	if ($PDF != '') {
-		$first .= '"PDF/ePub":				"'.$PDF.'"';
+		if (str_ends_with(strtolower($PDF), '.epub')) {
+			$first .= '"ePub":				"'.$PDF.'"';
+		}
+		else {
+			$first .= '"PDF":				"'.$PDF.'"';
+		}
 	}
 	else {
 		$first .= '"audio":					"'.$audio.'"';

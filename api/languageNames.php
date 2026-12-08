@@ -51,6 +51,7 @@ if ($cc != '') {
 }
 $stmt_var = $db->prepare("SELECT Variant_Eng FROM Variants WHERE Variant_Code = ?");
 $stmt_English = $db->prepare("SELECT LN_English FROM LN_English WHERE ISO_ROD_index = ?");
+$stmt_autonym = $db->prepare("SELECT autonym FROM autonyms WHERE ISO = ?");
 
 if ($index == 1) {																			// idx
 	$query = "SELECT * FROM scripture_main, nav_ln WHERE `scripture_main`.`ISO_ROD_index` = $idx AND `scripture_main`.`ISO_ROD_index` = `nav_ln`.`ISO_ROD_index`";
@@ -83,6 +84,15 @@ if ($index == 1) {																			// idx
 	$row_temp=$result_LN->fetch_assoc();
 	$LN_English=trim($row_temp['LN_English']);
 
+	$autonym = '';
+	${"stmt_autonym"}->bind_param('s', $iso);								// bind parameters for markers
+	${"stmt_autonym"}->execute();											// execute query
+	$result_autonym = ${"stmt_autonym"}->get_result();
+	if ($result_autonym->num_rows > 0) {
+		$row_temp=$result_autonym->fetch_assoc();
+		$autonym = trim($row_temp['autonym']);
+	}
+
 	$m = 1;
 	$first = '{';
 	$first .= '"'.($m-1).'": ';
@@ -108,7 +118,7 @@ if ($index == 1) {																			// idx
 	$first .= '"idx_query_string":	"idx='.$idx.'",';
 	$first .= '"language_name": {';
 	$first .= '"English":			"'.$LN_English.'",';
-	$first .= '"minority":			""';
+	$first .= '"autonym(s)":		"'.$autonym.'"';
 	$first .= '}';
 	$first .= '}},';
 	$first = rtrim($first, ',');
@@ -152,6 +162,15 @@ elseif ($index == 2) {																		// iso/rod/var
 		$row_temp=$result_LN->fetch_assoc();
 		$LN_English=trim($row_temp['LN_English']);
 
+		$autonym = '';
+		${"stmt_autonym"}->bind_param('s', $iso);								// bind parameters for markers
+		${"stmt_autonym"}->execute();											// execute query
+		$result_autonym = ${"stmt_autonym"}->get_result();
+		if ($result_autonym->num_rows > 0) {
+			$row_temp=$result_autonym->fetch_assoc();
+			$autonym = trim($row_temp['autonym']);
+		}
+
 		$first .= '"'.($m-1).'": ';
 		$first .= '{"type": "iso",';
 		$first .= '"id": "'.$m.'",';
@@ -175,7 +194,7 @@ elseif ($index == 2) {																		// iso/rod/var
 		$first .= '"idx_query_string":	"idx='.$idx.'",';
 		$first .= '"language_name": {';
 		$first .= '"English":			"'.$LN_English.'",';
-		$first .= '"minority":			""';
+		$first .= '"autonym(s)":		"'.$autonym.'"';
 		$first .= '}';
 		$first .= '}},';
 	}
@@ -257,6 +276,15 @@ elseif ($index == 4) {																		// $cc = country code
 			$row_temp = $result_LN->fetch_assoc();
 			$LN_English = trim($row_temp['LN_English']);
 			
+			$autonym = '';
+			${"stmt_autonym"}->bind_param('s', $iso);								// bind parameters for markers
+			${"stmt_autonym"}->execute();											// execute query
+			$result_autonym = ${"stmt_autonym"}->get_result();
+			if ($result_autonym->num_rows > 0) {
+				$row_temp=$result_autonym->fetch_assoc();
+				$autonym = trim($row_temp['autonym']);
+			}
+
 			$first .= '"'.($m-1).'": ';
 			$first .= '{"type": "iso",';
 			$first .= '"id": "'.$m.'",';
@@ -279,7 +307,7 @@ elseif ($index == 4) {																		// $cc = country code
 			$first .= '"idx_query_string":	"idx='.$idx.'",';
 			$first .= '"language_name": {';
 			$first .= '"English":			"'.$LN_English.'",';
-			$first .= '"minority":			""';
+			$first .= '"autonym(s)":		"'.$autonym.'"';
 			$first .= '},';
 			$first .= '"device": {';
 			if ($rel == 'ios') {

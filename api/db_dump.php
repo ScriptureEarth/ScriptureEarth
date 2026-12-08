@@ -30,6 +30,7 @@ ini_set('memory_limit', '300M');				// make sure there is enough memory!
 // ---------------------------------------------------------------- request params
 
 $pretty  = isset($_GET['pretty']);
+$idxWant = (isset($_GET['idx']) && preg_match('/^[0-9]+$/', $_GET['idx'])) ? $_GET['idx'] : '';
 $isoWant = (isset($_GET['iso']) && preg_match('/^[a-z]{3}$/', $_GET['iso'])) ? $_GET['iso'] : '';
 $limit   = isset($_GET['limit'])  ? max(0, (int)$_GET['limit'])  : 0;
 $offset  = isset($_GET['offset']) ? max(0, (int)$_GET['offset']) : 0;
@@ -175,9 +176,9 @@ $eBibleRows = lookupRows($db, 'eBible_list',
 
 // ---------------------------------------------------------------- main query
 
-$sql = "SELECT sm.* FROM scripture_main sm
-        INNER JOIN nav_ln n ON sm.ISO_ROD_index = n.ISO_ROD_index";
-if ($isoWant) { $sql .= " WHERE sm.ISO = '" . $isoWant . "'"; }
+$sql = "SELECT sm.* FROM scripture_main sm INNER JOIN nav_ln n ON sm.ISO_ROD_index = n.ISO_ROD_index";
+if ($idxWant) { $sql .= " WHERE sm.ISO_ROD_index = " . $idxWant; }
+elseif ($isoWant) { $sql .= " WHERE sm.ISO = '" . $isoWant . "'"; }
 $sql .= " ORDER BY sm.ISO, sm.ROD_Code, sm.Variant_Code";
 
 $result_iso = $db->query($sql);
